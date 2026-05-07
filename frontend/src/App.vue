@@ -49,6 +49,48 @@ const form = reactive({
 const accounts = ref([]);
 const logs = ref([]);
 const isEditing = computed(() => Boolean(form.id));
+const successfulTradeLogs = computed(() =>
+  logs.value.filter((log) => log.type === "account" && log.status === "success"),
+);
+const successfulTradeStats = computed(() => {
+  const accountIds = new Set();
+  const byAccount = new Map();
+
+  for (const log of successfulTradeLogs.value) {
+    if (log.accountId) {
+      accountIds.add(log.accountId);
+    }
+
+    const key = log.accountId || log.accountLabel || "unknown";
+    const current = byAccount.get(key) ?? {
+      accountLabel: log.accountLabel || "未命名账号",
+      count: 0,
+      latestFinishedAt: null,
+      latestSymbol: "",
+    };
+
+    current.count += 1;
+    if (!current.latestFinishedAt || new Date(log.finishedAt) > new Date(current.latestFinishedAt)) {
+      current.latestFinishedAt = log.finishedAt;
+      current.latestSymbol = log.symbol || "";
+    }
+    byAccount.set(key, current);
+  }
+
+  const accountRows = [...byAccount.values()].sort((first, second) => {
+    if (second.count !== first.count) {
+      return second.count - first.count;
+    }
+    return new Date(second.latestFinishedAt ?? 0) - new Date(first.latestFinishedAt ?? 0);
+  });
+
+  return {
+    total: successfulTradeLogs.value.length,
+    accountCount: accountIds.size,
+    latestFinishedAt: successfulTradeLogs.value[0]?.finishedAt ?? null,
+    accountRows,
+  };
+});
 
 const chineseDateFormatter = new Intl.DateTimeFormat("zh-CN", {
   year: "numeric",
@@ -542,6 +584,32 @@ onMounted(async () => {
             <h2>最近执行结果</h2>
           </div>
         </div>
+
+        <div class="log-stats-grid">
+          <div class="log-stat">
+            <span>交易成功次数</span>
+            <strong>{{ successfulTradeStats.total }}</strong>
+          </div>
+          <div class="log-stat">
+            <span>成功账号数</span>
+            <strong>{{ successfulTradeStats.accountCount }}</strong>
+          </div>
+          <div class="log-stat">
+            <span>最近成功时间</span>
+            <strong>{{ formatDateTime(successfulTradeStats.latestFinishedAt) }}</strong>
+          </div>
+        </div>
+
+        <div v-if="successfulTradeStats.accountRows.length" class="success-summary">
+          <div v-for="row in successfulTradeStats.accountRows" :key="row.accountLabel" class="success-summary-row">
+            <div>
+              <strong>{{ row.accountLabel }}</strong>
+              <p>最近标的：{{ row.latestSymbol || "未知" }} · {{ formatDateTime(row.latestFinishedAt) }}</p>
+            </div>
+            <span class="pill pill-live">{{ row.count }} 次成功</span>
+          </div>
+        </div>
+        <p v-else class="empty-note">最近日志中暂无交易成功记录。</p>
 
         <div class="tab-list-scroll">
           <div class="log-list">

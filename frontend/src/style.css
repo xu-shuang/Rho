@@ -319,6 +319,58 @@ button {
   gap: 14px;
 }
 
+.log-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 18px 0;
+}
+
+.log-stat,
+.success-summary {
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.6);
+}
+
+.log-stat {
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.log-stat span,
+.success-summary p,
+.empty-note {
+  color: var(--muted);
+}
+
+.log-stat strong {
+  display: block;
+  margin-top: 6px;
+  font-size: 1.7rem;
+}
+
+.success-summary {
+  border-radius: 16px;
+  margin-bottom: 18px;
+  overflow: hidden;
+}
+
+.success-summary-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  align-items: center;
+  padding: 14px 16px;
+}
+
+.success-summary-row + .success-summary-row {
+  border-top: 1px solid var(--line);
+}
+
+.empty-note {
+  margin: 16px 0;
+}
+
 .account-card,
 .log-item {
   border: 1px solid var(--line);
@@ -385,7 +437,8 @@ button {
   }
 
   .scheduler-grid,
-  .form-grid {
+  .form-grid,
+  .log-stats-grid {
     grid-template-columns: 1fr;
   }
 
